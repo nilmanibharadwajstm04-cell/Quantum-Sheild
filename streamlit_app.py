@@ -3,11 +3,25 @@ import sys
 
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "backend"))
-
-from app.crypto import aes_gcm_decrypt, aes_gcm_encrypt, compare_pqc_vs_classical
-from app.quantum import VALID_SHOR_BASES, run_bb84, run_shor_n15
-from app.scanner import scan_target
+_HERE = Path(__file__).resolve().parent
+for _candidate in (_HERE / "backend", _HERE):
+    if (_candidate / "app" / "crypto.py").exists():
+        sys.path.insert(0, str(_candidate))
+        from app.crypto import aes_gcm_decrypt, aes_gcm_encrypt, compare_pqc_vs_classical
+        from app.quantum import VALID_SHOR_BASES, run_bb84, run_shor_n15
+        from app.scanner import scan_target
+        break
+else:
+    _found = next(_HERE.rglob("crypto.py"), None)
+    if _found is None:
+        raise FileNotFoundError(
+            "Missing crypto.py, quantum.py, and scanner.py in the repository. "
+            "Upload backend/app/ (or those 3 files) to GitHub."
+        )
+    sys.path.insert(0, str(_found.parent))
+    from crypto import aes_gcm_decrypt, aes_gcm_encrypt, compare_pqc_vs_classical
+    from quantum import VALID_SHOR_BASES, run_bb84, run_shor_n15
+    from scanner import scan_target
 
 st.set_page_config(page_title="Quantum-Shield", page_icon="🛡️", layout="wide")
 st.title("Quantum-Shield")
